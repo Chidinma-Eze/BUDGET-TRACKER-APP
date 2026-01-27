@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title> My Budget Tracker App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+  tailwind.config = { darkMode: "class" }
+</script>
+
+</head>
+
+<body class="bg-gray-50 min-h-screen">
+  <div class="max-w-4xl mx-auto p-4">
+
+    <!-- Header -->
+    <header class="mb-6">
+      <h1 class="text-3xl font-bold text-green-600">My Budget Tracker</h1>
+      <p class="text-gray-500">Track your income and expenses</p>
+      <button id="theme-toggle" class="px-3 py-2 rounded bg-gray-200 dark:bg-gray-700">
+  🌙
+</button>
+
+    </header>
+
+    <!-- Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+      <div class="bg-white p-4 rounded shadow">
+        <p class="text-gray-500">Income</p>
+        <p id="income" class="text-2xl font-bold text-green-600">$0.00</p>
+      </div>
+      <div class="bg-white p-4 rounded shadow">
+        <p class="text-gray-500">Expenses</p>
+        <p id="expenses" class="text-2xl font-bold text-red-500">$0.00</p>
+      </div>
+      <div class="bg-green-600 p-4 rounded shadow text-white">
+        <p>Balance</p>
+        <p id="balance" class="text-2xl font-bold">$0.00</p>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="bg-white p-6 rounded shadow mb-6">
+      <h2 class="text-xl font-semibold mb-4">Add Transaction</h2>
+
+      <form id="form" class="space-y-4">
+        <select id="type" class="w-full border p-2 rounded">
+          <option value="income">Income</option>
+          <option value="expense">Expense</option>
+        </select>
+
+        <input id="description" type="text" placeholder="Description"
+          class="w-full border p-2 rounded" required />
+
+        <input id="amount" type="number" step="0.01" placeholder="Amount"
+          class="w-full border p-2 rounded" required />
+
+        <input id="date" type="date" class="w-full border p-2 rounded" required />
+
+        <button class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">
+          Add Transaction
+        </button>
+      </form>
+    </div>
+
+    <!-- Transactions -->
+    <div class="bg-white p-6 rounded shadow">
+      <h2 class="text-xl font-semibold mb-4">Transactions</h2>
+      <ul id="list" class="space-y-2"></ul>
+    </div>
+
+    <button
+  id="delete-all"
+  type="button"
+  class="w-full bg-green-600 text-white py-2 rounded hover:bg-green-700">
+  Delete
+</button>
+
+      
+
+
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("form");
+    const list = document.getElementById("list");
+    const incomeEl = document.getElementById("income");
+    const expensesEl = document.getElementById("expenses");
+    const balanceEl = document.getElementById("balance");
+
+    let transactions = JSON.parse(localStorage.getItem("transactions")) || [];
+
+    function updateUI() {
+      list.innerHTML = "";
+
+      let income = 0;
+      let expenses = 0;
+
+      transactions.forEach(t => {
+        const li = document.createElement("li");
+        li.className =
+          "flex justify-between items-center p-3 border rounded";
+
+        li.innerHTML = `
+          <span>${t.description} (${t.date})</span>
+          <span class="${t.type === "income" ? "text-green-600" : "text-red-500"}">
+            ${t.type === "income" ? "+" : "-"}$${t.amount.toFixed(2)}
+          </span>
+        `;
+
+        list.appendChild(li);
+
+        if (t.type === "income") income += t.amount;
+        else expenses += t.amount;
+      });
+
+      incomeEl.textContent = `$${income.toFixed(2)}`;
+      expensesEl.textContent = `$${expenses.toFixed(2)}`;
+      balanceEl.textContent = `$${(income - expenses).toFixed(2)}`;
+
+      localStorage.setItem("transactions", JSON.stringify(transactions));
+    }
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+
+      const transaction = {
+        id: Date.now(),
+        type: document.getElementById("type").value,
+        description: document.getElementById("description").value,
+        amount: Number(document.getElementById("amount").value),
+        date: document.getElementById("date").value
+      };
+
+      transactions.push(transaction);
+      form.reset();
+      updateUI();
+    });
+
+    updateUI();
+  </script>
+</body>
+</html> 
